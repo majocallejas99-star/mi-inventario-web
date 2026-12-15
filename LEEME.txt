@@ -33,3 +33,23 @@ CONFIGURACIÓN OBLIGATORIA EN SUPABASE
 4. No compartas claves secretas; conserva la publishable key y las políticas RLS.
 
 NOTA: el mapa usa OpenStreetMap/Nominatim para buscar direcciones; respeta sus políticas de uso. La ubicación se marca en el mapa, no se transmite en segundo plano.
+
+
+CAMBIOS DE ESTA ACTUALIZACIÓN
+- Menú de navegación horizontal y controles táctiles en celulares.
+- Inventario con tarjetas e imágenes en pantallas pequeñas; tabla en escritorio.
+- Productos recientes con imagen en el resumen.
+- Mapa de Quito: tocar o buscar un lugar obtiene nombre/dirección mediante geocodificación inversa.
+- La ubicación elegida se copia al formulario de registro de envío.
+- Nuevo registro de envíos con destinatario, teléfono, dirección, precio real, estado y coordenadas.
+- Historial de los últimos 100 envíos.
+
+PASOS ANTES DE USAR LA NUEVA FUNCIÓN DE ENVÍOS
+1. En Supabase > SQL Editor, ejecuta el archivo MEJORAS_SUPABASE.sql actualizado.
+   Es idempotente para los cambios incluidos: agrega la tabla envios si no existe y crea
+   políticas RLS para que cada usuario autenticado solo consulte y gestione sus propios envíos.
+2. Conserva supabase.js con la URL y publishable key actuales. No agregues claves secretas.
+3. El precio de $3,00 que aparece en la ficha del mapa es solo un ejemplo visual.
+   El formulario exige ingresar el precio real acordado; no se guarda automáticamente $3,00.
+4. El mapa usa OpenStreetMap y Nominatim para buscar/reconocer direcciones. La dirección
+   devuelta puede variar según la precisión de los datos cartográficos y el punto elegido.

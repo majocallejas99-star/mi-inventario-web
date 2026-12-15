@@ -69,3 +69,49 @@ grant execute on function public.registrar_venta_y_descontar_stock(uuid,integer,
 -- Después agrega políticas para que usuarios autenticados puedan subir/actualizar/borrar:
 -- INSERT policy: bucket_id = 'imagenes-productos' AND auth.role() = 'authenticated'
 -- UPDATE/DELETE policies: misma condición. Lectura pública desde el bucket público.
+
+
+-- 4) Registro de envíos motorizados de Quito.
+-- Es una tabla adicional: no modifica productos, ventas ni las tarifas existentes.
+create table if not exists public.envios (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  destinatario text not null,
+  telefono text not null,
+  direccion text not null,
+  precio numeric(10,2) not null check (precio >= 0),
+  estado text not null default 'pendiente'
+    check (estado in ('pendiente','en_camino','entregado','cancelado')),
+  observaciones text,
+  latitud double precision,
+  longitud double precision,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists envios_user_created_idx
+  on public.envios (user_id, created_at desc);
+
+alter table public.envios enable row level security;
+
+drop policy if exists "Usuarios leen sus envios" on public.envios;
+create policy "Usuarios leen sus envios"
+  on public.envios for select to authenticated
+  using (user_id = auth.uid());
+
+drop policy if exists "Usuarios crean sus envios" on public.envios;
+create policy "Usuarios crean sus envios"
+  on public.envios for insert to authenticated
+  with check (user_id = auth.uid());
+
+drop policy if exists "Usuarios actualizan sus envios" on public.envios;
+create policy "Usuarios actualizan sus envios"
+  on public.envios for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+drop policy if exists "Usuarios eliminan sus envios" on public.envios;
+create policy "Usuarios eliminan sus envios"
+  on public.envios for delete to authenticated
+  using (user_id = auth.uid());
+
+grant select, insert, update, delete on public.envios to authenticated;
