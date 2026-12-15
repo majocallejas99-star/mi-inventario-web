@@ -94,29 +94,7 @@ function openRate(){const html=`<form class="formgrid"><div class="field wide"><
 async function deleteRow(table,id){if(!confirm('¿Seguro que deseas eliminar este registro?'))return;const {error}=await supabaseClient.from(table).delete().eq('id',id);if(error)return alert(error.message);await loadAll()}
 function profit(s){return Number(s.precio_unitario)*Number(s.cantidad)-Number(s.costo_unitario)*Number(s.cantidad)-Number(s.comision_ml||0)-Number(s.envio_descontado||0)-Number(s.otros_cargos||0)}
 function updateSalePreview(){const gross=num('sPrice')*num('sQty'),cost=num('sCost')*num('sQty');$('saleProfitPreview').textContent=money(gross-cost-num('sCommission')-num('sShipping')-num('sOther'))}
-
-function updateSelectedSaleProduct(){
-  const p = products.find(x => x.id === $('sProduct').value);
-  if(!p) return;
-
-  $('sQty').max = p.stock ?? 0;
-  $('sQty').title = `Stock disponible: ${p.stock ?? 0}`;
-
-  const platform = $('sPlatform').value;
-
-  if(platform === 'mercado_libre'){
-    $('sPrice').value = Number(p.precio_mercado_libre ?? 0);
-  } else {
-    $('sPrice').value = Number(p.precio_venta ?? 0);
-  }
-
-  $('sCost').value = Number(p.precio_compra ?? 0);
-
-  updateSalePreview();
-}
-
-$('sProduct').addEventListener('change', updateSelectedSaleProduct);
-$('sPlatform').addEventListener('change', updateSelectedSaleProduct);
+['sQty','sPrice','sCost','sCommission','sShipping','sOther'].forEach(id=>$(id).addEventListener('input',updateSalePreview));$('sProduct').addEventListener('change',()=>{const p=products.find(x=>x.id===$('sProduct').value);if(p){$('sQty').max=p.stock??0;$('sQty').title=`Stock disponible: ${p.stock??0}`;$('sPrice').value=p.precio_venta||0;$('sCost').value=p.precio_compra||0;updateSalePreview()}});
 $('sDate').value=new Date().toISOString().slice(0,10);$('saleForm').onsubmit=async e=>{e.preventDefault();const p=products.find(x=>x.id===$('sProduct').value);if(!p)return alert('Primero registra o selecciona un producto.');if(num('sQty')<1||num('sQty')>Number(p.stock||0))return alert(`Stock insuficiente. Disponible: ${p.stock||0} unidades.`);const payload={producto_id:p.id,producto_nombre:p.nombre,cantidad:num('sQty'),plataforma:$('sPlatform').value,precio_unitario:num('sPrice'),costo_unitario:num('sCost'),comision_ml:num('sCommission'),envio_descontado:num('sShipping'),otros_cargos:num('sOther'),fecha_venta:$('sDate').value};const {error}=await supabaseClient.rpc('registrar_venta_y_descontar_stock',{p_producto_id:payload.producto_id,p_cantidad:payload.cantidad,p_plataforma:payload.plataforma,p_precio_unitario:payload.precio_unitario,p_costo_unitario:payload.costo_unitario,p_comision_ml:payload.comision_ml,p_envio_descontado:payload.envio_descontado,p_otros_cargos:payload.otros_cargos,p_fecha_venta:payload.fecha_venta});if(error)return alert('No se pudo registrar la venta: '+error.message);$('saleForm').reset();$('sDate').value=new Date().toISOString().slice(0,10);await loadAll();alert('Venta guardada correctamente.')};
 function calcML(){const revenue=num('cPrice'),ded=num('cCost')+num('cFee')+num('cShip')+num('cOther'),p=revenue-ded;$('mlProfit').textContent=money(p);$('mlRevenue').textContent=money(revenue);$('mlDeductions').textContent=money(ded);$('mlMargin').textContent=(revenue>0?(p/revenue*100):0).toFixed(1)+'%';$('mlProfit').style.color=p>=0?'#d4b5f7':'#ff9daf'}
 function renderSales(){$('salesRows').innerHTML=sales.map(s=>`<tr><td>${esc(s.fecha_venta)}</td><td><strong>${esc(s.producto_nombre)}</strong></td><td><span class="tag">${esc(s.plataforma.replace('_',' '))}</span></td><td>${s.cantidad}</td><td>${money(s.precio_unitario*s.cantidad)}</td><td style="color:${profit(s)>=0?'var(--green)':'var(--red)'}"><b>${money(profit(s))}</b></td><td><button class="small danger" onclick="deleteRow('ventas','${s.id}')">Borrar</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Todavía no has registrado ventas.</td></tr>'}
