@@ -1,0 +1,35 @@
+MI INVENTARIO - versión conectada a Supabase
+
+ARCHIVOS
+- index.html: interfaz y funciones de la aplicación.
+- supabase.js: URL y publishable key del proyecto.
+
+IMPORTANTE
+1. Mantén ambos archivos en la misma carpeta.
+2. No agregues service_role ni ninguna clave secreta al navegador.
+3. La aplicación usa inicio de sesión por correo y contraseña. No incluye registro público.
+4. Crea usuarios desde Supabase > Authentication > Users.
+5. Las políticas RLS deben permitir operaciones a authenticated y denegarlas a anon.
+6. El historial de ganancias empieza desde las ventas que registres en esta versión. Los datos locales antiguos no se sincronizan automáticamente.
+7. Las tarifas Servientrega y Quito se cargan desde las tablas de Supabase.
+8. Para usarla localmente, abre la carpeta con VS Code y usa un servidor local (por ejemplo, Live Server). Para publicarla, sube estos archivos a un hosting estático.
+
+TABLAS ESPERADAS
+productos: nombre, codigo, categoria, stock, precio_compra, precio_venta, precio_mercado_libre, proveedor_id, notas, created_at
+proveedores: nombre, contacto, telefono, direccion, notas, created_at
+tarifas_quito: sector, precio
+tarifas_servientrega: destino, peso_desde, peso_hasta, precio, creado_en
+ventas: id, producto_id, producto_nombre, cantidad, plataforma, precio_unitario, costo_unitario, comision_ml, envio_descontado, otros_cargos, fecha_venta, usuario_id, created_at
+
+MEJORAS NUEVAS
+- Mapa interactivo de Quito con búsqueda de direcciones y marcador (OpenStreetMap).
+- Campo imagen_url en productos y carga de imágenes desde Supabase Storage.
+- Ventas conectadas al inventario mediante función SQL transaccional.
+
+CONFIGURACIÓN OBLIGATORIA EN SUPABASE
+1. Ejecuta MEJORAS_SUPABASE.sql en SQL Editor.
+2. En Storage crea un bucket público llamado imagenes-productos.
+3. Crea políticas de Storage para que authenticated pueda subir, actualizar y borrar archivos en ese bucket.
+4. No compartas claves secretas; conserva la publishable key y las políticas RLS.
+
+NOTA: el mapa usa OpenStreetMap/Nominatim para buscar direcciones; respeta sus políticas de uso. La ubicación se marca en el mapa, no se transmite en segundo plano.
